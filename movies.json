@@ -1,0 +1,54 @@
+{
+  "movies": [
+    {
+      "id": 1,
+      "title": "The Godfather",
+      "language": "English",
+      "genre": "Drama",
+      "year": 1972,
+      "director": "Francis Ford Coppola",
+      "rating": 9.2,
+      "description": "The aging patriarch of an organized crime dynasty transfers control to his reluctant son."
+    },
+    {
+      "id": 2,
+      "title": "Lagaan",
+      "language": "Hindi",
+      "genre": "Drama",
+      "year": 2001,
+      "director": "Ashutosh Gowariker",
+      "rating": 8.6,
+      "description": "The people of a small village in Victorian India stake their future on a game of cricket against their ruthless British rulers."
+    },
+    {
+      "id": 3,
+      "title": "Parasite",
+      "language": "Korean",
+      "genre": "Thriller",
+      "year": 2019,
+      "director": "Bong Joon Ho",
+      "rating": 8.5,
+      "description": "A poor family schemes to become employed by a wealthy family by infiltrating their household."
+    },
+    {
+      "id": 4,
+      "title": "Avengers: Endgame",
+      "language": "English",
+      "genre": "Action",
+      "year": 2019,
+      "director": "Russo Brothers",
+      "rating": 8.4,
+      "description": "The Avengers assemble once more to reverse Thanos' actions and restore balance to the universe."
+    },
+    {
+      "id": 5,
+      "title": "Your Name",
+      "language": "Japanese",
+      "genre": "Romance",
+      "year": 2016,
+      "director": "Makoto Shinkai",
+      "rating": 8.2,
+      "description": "Two teenagers share a profound, magical connection upon discovering they are swapping bodies."
+    }
+  ]
+}

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Movie Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .admin-link {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            transition: background 0.3s;
+        }
+
+        .admin-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .recommendation-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .movies-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .movies-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .movie-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .movie-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .movie-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .movie-info span {
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .movie-rating {
+            background: #28a745 !important;
+            color: white !important;
+            font-weight: bold;
+        }
+
+        .movie-description {
+            color: #555;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #ff6b35;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-movies {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .results-count {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .movies-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-link {
+                position: static;
+                display: inline-block;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/admin" class="admin-link">Admin Panel</a>
+        
+        <div class="header">
+            <h1>🎬 Movie Recommendation System</h1>
+            <p>Discover your next favorite movie based on your preferences</p>
+        </div>
+
+        <div class="recommendation-form">
+            <form id="recommendationForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="language">Select Language:</label>
+                        <select id="language" name="language">
+                            <option value="">All Languages</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="genre">Select Genre:</label>
+                        <select id="genre" name="genre">
+                            <option value="">All Genres</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn" id="submitBtn">
+                    Get Recommendations
+                </button>
+            </form>
+        </div>
+
+        <div class="movies-section" id="moviesSection" style="display: none;">
+            <h2>Recommended Movies</h2>
+            <div class="results-count" id="resultsCount"></div>
+            <div id="errorMessage"></div>
+            <div id="moviesContainer">
+                <div class="loading">Loading recommendations...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class MovieRecommendationSystem {
+            constructor() {
+                this.form = document.getElementById('recommendationForm');
+                this.languageSelect = document.getElementById('language');
+                this.genreSelect = document.getElementById('genre');
+                this.moviesSection = document.getElementById('moviesSection');
+                this.moviesContainer = document.getElementById('moviesContainer');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.resultsCount = document.getElementById('resultsCount');
+                this.errorMessage = document.getElementById('errorMessage');
+                
+                this.init();
+            }
+
+            async init() {
+                await this.loadOptions();
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                this.form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.getRecommendations();
+                });
+            }
+
+            async loadOptions() {
+                try {
+                    const response = await fetch('/api/movies/options');
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.populateSelect(this.languageSelect, data.languages);
+                        this.populateSelect(this.genreSelect, data.genres);
+                    } else {
+                        throw new Error(data.error || 'Failed to load options');
+                    }
+                } catch (error) {
+                    console.error('Error loading options:', error);
+                    this.showError('Failed to load movie options. Please refresh the page.');
+                }
+            }
+
+            populateSelect(selectElement, options) {
+                // Clear existing options except the first one
+                while (selectElement.children.length > 1) {
+                    selectElement.removeChild(selectElement.lastChild);
+                }
+
+                options.forEach(option => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option;
+                    optionElement.textContent = option;
+                    selectElement.appendChild(optionElement);
+                });
+            }
+
+            async getRecommendations() {
+                const language = this.languageSelect.value;
+                const genre = this.genreSelect.value;
+
+                if (!language && !genre) {
+                    alert('Please select at least one filter (language or genre)');
+                    return;
+                }
+
+                this.showLoading();
+                this.hideError();
+
+                try {
+                    const response = await fetch('/api/movies/recommend', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            language: language,
+                            genre: genre
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.displayMovies(data.movies);
+                        this.showResultsCount(data.count, language, genre);
+                    } else {
+                        throw new Error(data.error || 'Failed to get recommendations');
+                    }
+                } catch (error) {
+                    console.error('Error getting recommendations:', error);
+                    this.showError('Failed to get movie recommendations. Please try again.');
+                    this.hideMoviesSection();
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            showLoading() {
+                this.submitBtn.disabled = true;
+                this.submitBtn.textContent = 'Loading...';
+                this.moviesContainer.innerHTML = '<div class="loading">Loading recommendations...</div>';
+                this.moviesSection.style.display = 'block';
+            }
+
+            hideLoading() {
+                this.submitBtn.disabled = false;
+                this.submitBtn.textContent = 'Get Recommendations';
+            }
+
+            displayMovies(movies) {
+                this.moviesSection.style.display = 'block';
+
+                if (movies.length === 0) {
+                    this.moviesContainer.innerHTML = '<div class="no-movies">No movies found matching your criteria. Try different filters!</div>';
+                    return;
+                }
+
+                const moviesHTML = movies.map(movie => this.createMovieCard(movie)).join('');
+                this.moviesContainer.innerHTML = `<div class="movies-grid">${moviesHTML}</div>`;
+            }
+
+            createMovieCard(movie) {
+                return `
+                    <div class="movie-card">
+                        <div class="movie-title">${this.escapeHtml(movie.title)}</div>
+                        <div class="movie-info">
+                            <span>${this.escapeHtml(movie.language)}</span>
+                            <span>${this.escapeHtml(movie.genre)}</span>
+                            <span>${movie.year}</span>
+                            <span class="movie-rating">★ ${movie.rating}/10</span>
+                        </div>
+                        <div class="movie-info">
+                            <span><strong>Director:</strong> ${this.escapeHtml(movie.director)}</span>
+                        </div>
+                        ${movie.description ? `<div class="movie-description">${this.escapeHtml(movie.description)}</div>` : ''}
+                    </div>
+                `;
+            }
+
+            showResultsCount(count, language, genre) {
+                let filterText = '';
+                const filters = [];
+                if (language) filters.push(`Language: ${language}`);
+                if (genre) filters.push(`Genre: ${genre}`);
+                
+                if (filters.length > 0) {
+                    filterText = ` for ${filters.join(', ')}`;
+                }
+
+                this.resultsCount.textContent = `Found ${count} movie${count !== 1 ? 's' : ''}${filterText}`;
+            }
+
+            showError(message) {
+                this.errorMessage.innerHTML = `<div class="error-message">${this.escapeHtml(message)}</div>`;
+            }
+
+            hideError() {
+                this.errorMessage.innerHTML = '';
+            }
+
+            hideMoviesSection() {
+                this.moviesSection.style.display = 'none';
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        }
+
+        // Initialize the system when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new MovieRecommendationSystem();
+        });
+    </script>
+</body>
+</html>
